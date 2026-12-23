@@ -1,0 +1,64 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: enterprise-insurance-management-system
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/insurance?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:insurance}
+    password: ${DB_PASSWORD:insurance}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    # db/migration holds the schema and reference data. db/demo holds sample
+    # transactions for local exploration and is included by default; remove it
+    # from FLYWAY_LOCATIONS if you do not want demo policies, payments and claims.
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+    baseline-on-migrate: false
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.insurance: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  jwt:
+    # HS256 secret. Must be at least 32 bytes. Override with the JWT_SECRET env var.
+    secret: ${JWT_SECRET:local-dev-only-secret-change-me-before-production-32}
+    expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  premium:
+    tax-percent: ${PREMIUM_TAX_PERCENT:18}
+  dashboard:
+    renewal-window-days: ${RENEWAL_WINDOW_DAYS:30}
